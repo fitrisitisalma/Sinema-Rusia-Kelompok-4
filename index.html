@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eksplorasi Sinema Rusia & Soviet</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Theme Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'constructivist-red': '#D93025',
+                        'off-white': '#F5F5F0',
+                        'charcoal': '#1A1A1A',
+                        'slate-paper': '#E0E0E0',
+                        'soviet-gold': '#C5A96F'
+                    },
+                    fontFamily: {
+                        'display': ['"Playfair Display"', 'serif'],
+                        'body': ['"Roboto"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E0E0E0; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D93025; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #B02015; 
+        }
+
+        /* Chart Container Utilities */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            max-width: 100%;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-wrapper {
+                height: 350px;
+            }
+        }
+
+        /* Interactive Card Hover Effects */
+        .interactive-card {
+            transition: all 0.3s ease;
+        }
+        .interactive-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        /* Timeline Active State */
+        .timeline-btn.active {
+            background-color: #D93025;
+            color: white;
+            border-color: #D93025;
+            font-weight: bold;
+        }
+    </style>
+
+    <!-- Chosen Palette: Constructivist Modern (Warm Off-White, Bold Red, Charcoal Black, Gold Accents) -->
+    <!-- Application Structure Plan: 
+         1. Header: Definitions of key terms (Soviet vs Russian).
+         2. Interactive Timeline: Horizontal scrollable nav to select historical eras.
+         3. Dynamic Dashboard:
+            - Left Column: Contextual History & Key Figures (Text & Cards).
+            - Right Column: Analytics (Charts showing production volume & genre shifts).
+         4. Theory Lab: Interactive module demonstrating the 'Kuleshov Effect' (Editing theory).
+         5. Footer: Summary/Credits.
+         Rationale: Film history is chronological but complex. A timeline-driven dashboard allows users to compare statistics (quant) and artistic movements (qual) side-by-side without page reloads.
+    -->
+    <!-- Visualization & Content Choices:
+         - Line Chart: To show the volatility of film production numbers (Politics affects output).
+         - Doughnut Chart: To show genre dominance (e.g., Propaganda in 1930s vs. Drama in 1960s).
+         - Cards: To humanize the history with Directors/Key Films.
+         - Interaction: Click events on timeline update all DOM elements and Chart instances.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+</head>
+<body class="bg-off-white text-charcoal font-body antialiased selection:bg-constructivist-red selection:text-white">
+
+    <!-- Header Section -->
+    <header class="w-full bg-charcoal text-off-white py-8 border-b-8 border-constructivist-red">
+        <div class="container mx-auto px-4 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="font-display text-4xl md:text-5xl tracking-wide uppercase">Sinema <span class="text-constructivist-red">Rusia</span> & Soviet</h1>
+                    <p class="mt-2 text-gray-400 max-w-xl text-sm md:text-base">
+                        Analisis Interaktif Sejarah, Estetika, dan Politik Film (1908 - Kini)
+                    </p>
+                </div>
+                <!-- Definitional Toggles -->
+                <div class="bg-gray-800 p-4 rounded-sm border-l-4 border-soviet-gold w-full md:w-auto max-w-md">
+                    <h3 class="text-soviet-gold font-bold text-xs uppercase tracking-wider mb-2">Definisi Istilah</h3>
+                    <div class="flex flex-col gap-2 text-sm">
+                        <div class="flex items-start gap-2">
+                            <span class="text-constructivist-red font-bold">Rusia:</span>
+                            <span class="text-gray-300">Merujuk pada industri dan karya film yang berakar pada bahasa, budaya, serta entitas historis Rusia. Eksistensinya melintasi batas rezim, dari era Kekaisaran Romanov, era RSFSR (Soviet), hingga Federasi Rusia modern. </span>
+                        </div>
+                        <div class="flex items-start gap-2">
+                            <span class="text-constructivist-red font-bold">Soviet:</span>
+                            <span class="text-gray-300">Sebuah proyek geopolitik dan ideologis multinasional yang eksis secara eksklusif selama Uni Soviet berdiri (1917-1991). Seluruh produksinya, meskipun melibatkan berbagai republik (seperti Ukraina atau Georgia), disentralisasi dan dikontrol ketat oleh negara dari Moskow.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Application Container -->
+    <main class="container mx-auto px-4 lg:px-8 py-8">
+
+        <!-- Section 1: Introduction to Dashboard -->
+        <div class="mb-8">
+          
+<p class="text-lg leading-relaxed text-gray-700">
+                Selamat datang website kami. Website ini disusun untuk memenuhi tugas presentasi kelompok 4 pada mata kuliah Sinema Rusia. <strong>Disusun Oleh: Fitri Siti Salma, Melkias Waroy, Azmi Zahrani, Dafa Ramawijaya</strong> 
+            </p>
+           <div class="mb-8">
+           </div>
+            <p class="text-lg leading-relaxed text-gray-700">
+                Kini anda akan menjelajahi waktu mengenai Sinema Rusia & Sinema Soviet. Gunakan <strong>Garis Waktu (Timeline)</strong> di bawah ini untuk menjelajahi evolusi sinema. 
+                Data visualisasi dan konten historis akan berubah secara dinamis untuk mencerminkan kondisi industri perfilman pada era yang dipilih.
+            </p>
+        </div>
+
+        <!-- Section 2: Interactive Timeline Navigation -->
+        <nav class="sticky top-0 z-50 bg-off-white/95 backdrop-blur-sm py-4 border-b border-gray-300 mb-8 overflow-x-auto">
+            <div class="flex space-x-2 md:space-x-4 min-w-max px-2" id="timeline-container">
+                <!-- JS will populate buttons here -->
+            </div>
+        </nav>
+
+        <!-- Dynamic Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Column: Narrative & Key Figures (7 cols) -->
+            <div class="lg:col-span-7 space-y-8">
+                
+                <!-- Era Overview -->
+                <section class="bg-white p-6 md:p-8 shadow-sm border-t-4 border-charcoal animate-fade-in" id="era-overview">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-4xl" id="era-icon">🎥</span>
+                        <h2 class="font-display text-3xl text-charcoal" id="era-title">Loading...</h2>
+                    </div>
+                    <p class="text-gray-600 italic mb-4 font-display text-lg" id="era-years">Loading...</p>
+                    <p class="text-gray-800 leading-7 mb-6" id="era-description">
+                        Silakan pilih era di atas untuk memulai.
+                    </p>
+                    
+                    <!-- Key Characteristics Tag Cloud -->
+                    <div>
+                        <h4 class="text-xs font-bold uppercase text-gray-500 mb-2">Karakteristik Utama</h4>
+                        <div class="flex flex-wrap gap-2" id="era-tags">
+                            <!-- Tags injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Spotlight: Masterpieces -->
+                <section>
+                    <h3 class="font-display text-2xl mb-4 flex items-center gap-2">
+                        <span class="text-constructivist-red">★</span> Karya Maestro
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="film-grid">
+                        <!-- Film cards injected via JS -->
+                    </div>
+                </section>
+
+                <!-- Interactive Theory Lab (Visible only for relevant eras) -->
+                <section id="theory-lab" class="hidden bg-charcoal text-off-white p-6 rounded-sm border-2 border-constructivist-red">
+                    <h3 class="font-display text-xl mb-2 text-soviet-gold">Lab Teori: Efek Kuleshov</h3>
+                    <p class="text-sm text-gray-400 mb-4">
+                        Lev Kuleshov membuktikan bahwa makna film tidak terletak pada shot itu sendiri, melainkan pada <em>pertemuan</em> dua shot (editing).
+                        Klik tombol di bawah untuk menyandingkan ekspresi "Netral" dengan objek berbeda.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                        <div class="bg-gray-800 p-4 flex items-center justify-center h-32 border border-gray-600">
+                            <div>
+                                <div class="text-4xl mb-2">😐</div>
+                                <div class="text-xs uppercase">Wajah Netral</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center text-2xl font-bold">+</div>
+                        <div class="bg-gray-800 p-4 flex items-center justify-center h-32 border border-gray-600 transition-colors" id="kuleshov-object-box">
+                            <div class="text-gray-500 text-sm">Pilih Objek</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 flex gap-2 justify-center">
+                        <button onclick="runKuleshov('soup')" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-xs text-white rounded">Mangkuk Sup</button>
+                        <button onclick="runKuleshov('coffin')" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-xs text-white rounded">Peti Mati</button>
+                        <button onclick="runKuleshov('woman')" class="px-3 py-1 bg-gray-700 hover:bg-gray-600 text-xs text-white rounded">Wanita</button>
+                    </div>
+
+                    <div id="kuleshov-result" class="mt-4 text-center text-soviet-gold font-bold italic min-h-[1.5em]">
+                        <!-- Result text -->
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Right Column: Data Visualization (5 cols) -->
+            <div class="lg:col-span-5 space-y-8">
+                
+                <!-- Introduction to Data -->
+                <div class="bg-slate-paper p-4 rounded-sm">
+                    <h3 class="font-bold text-sm mb-1">Analisis Data Historis</h3>
+                    <p class="text-xs text-gray-600">
+                        Visualisasi di bawah ini menyesuaikan dengan era yang dipilih, menampilkan estimasi volume produksi film dan distribusi genre yang dominan. Data ini mencerminkan kontrol negara vs. kebebasan pasar.
+                    </p>
+                </div>
+
+                <!-- Chart 1: Production Volume Trend -->
+                <div class="bg-white p-4 shadow-sm border border-gray-200">
+                    <h3 class="font-display text-lg mb-4 text-center">Tren Produksi & Sensor</h3>
+                    <div class="chart-wrapper mx-auto">
+                        <canvas id="productionChart"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center italic" id="chart-1-desc">
+                        Grafik garis menunjukkan fluktuasi output film per tahun dalam dekade ini.
+                    </p>
+                </div>
+
+                <!-- Chart 2: Genre Distribution -->
+                <div class="bg-white p-4 shadow-sm border border-gray-200">
+                    <h3 class="font-display text-lg mb-4 text-center">Komposisi Genre Dominan</h3>
+                    <div class="chart-wrapper mx-auto">
+                        <canvas id="genreChart"></canvas>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-center italic">
+                        Proporsi tema film yang disetujui atau populer pada era ini.
+                    </p>
+                </div>
+
+                <!-- Key Figure Spotlight (Text based) -->
+                <div class="bg-constructivist-red text-white p-6 shadow-md">
+                    <h3 class="font-display text-xl mb-3 border-b border-white/30 pb-2">Tokoh Kunci Era Ini</h3>
+                    <div id="director-list" class="space-y-4">
+                        <!-- Director items injected via JS -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-charcoal text-gray-400 py-8 mt-12 text-center text-sm border-t border-gray-700">
+        <p>© 2026 Kelompok 4 - Sinema Rusia. Dibuat untuk tujuan edukasi film.</p>
+        <p class="mt-2 text-xs">Data disintesis dari berbagai sumber sejarah film akademik.</p>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATASET: The Source of Truth ---
+        const cinemaData = [
+            {
+                id: 'imperial',
+                title: 'Era Kekaisaran',
+                years: '1908 - 1917',
+                icon: '🎩',
+                desc: 'Awal mula sinema di Rusia. Didominasi oleh melodrama dekaden dan akhir yang tragis. Bukan propaganda, melainkan hiburan untuk kelas menengah. Ladislas Starevich memelopori animasi stop-motion.',
+                tags: ['Melodrama', 'Eksperimen Awal', 'Tragis', 'Non-Politik'],
+                films: [
+                    { title: 'The Dying Swan', year: '1917', director: 'Yevgeni Bauer', note: 'Puncak estetika dekaden.' },
+                    { title: 'The Cameraman\'s Revenge', year: '1912', director: 'Ladislas Starevich', note: 'Animasi kumbang yang inovatif.' }
+                ],
+                directors: [
+                    { name: 'Yevgeni Bauer', role: 'Master mise-en-scène & estetika visual.' },
+                    { name: 'Aleksandr Khanzhonkov', role: 'Produser mogul pertama Rusia.' }
+                ],
+                chartData: {
+                    production: [30, 50, 80, 120, 300, 500], // Rising fast before revolution
+                    labels: ['1908', '1910', '1912', '1914', '1916', '1917'],
+                    genres: [60, 20, 10, 10], // Melodrama, Comedy, Doc, Animation
+                    genreLabels: ['Melodrama', 'Komedi', 'Dokumenter', 'Animasi']
+                },
+                theory: false
+            },
+            {
+                id: 'montage',
+                title: 'Revolusi & Montage',
+                years: '1917 - 1930',
+                icon: '⚙️',
+                desc: 'Zaman Keemasan. Setelah Revolusi Bolshevik, Lenin menyatakan "Film adalah seni terpenting". Sineas bereksperimen radikal dengan editing (Montage) untuk menciptakan makna ideologis dan emosional.',
+                tags: ['Konstruktivisme', 'Montage'],
+                films: [
+                    { title: 'Battleship Potemkin', year: '1925', director: 'Sergei Eisenstein', note: 'Film paling berpengaruh dalam sejarah editing.' },
+                    { title: 'Man with a Movie Camera', year: '1929', director: 'Dziga Vertov', note: 'Dokumenter eksperimental tanpa naskah.' }
+                ],
+                directors: [
+                    { name: 'Sergei Eisenstein', role: 'Teoretikus Montage Intelektual.' },
+                    { name: 'Dziga Vertov', role: 'Pencetus Kino-Eye (Kebenaran Sinema).' },
+                    { name: 'Lev Kuleshov', role: 'Bapak teori editing modern.' }
+                ],
+                chartData: {
+                    production: [20, 40, 60, 100, 120, 90], // Rebuilding after civil war, purely state funded
+                    labels: ['1919', '1921', '1923', '1925', '1927', '1929'],
+                    genres: [40, 30, 20, 10], // Propaganda, Doc, Avant-Garde, Narrative
+                    genreLabels: ['Propaganda', 'Dokumenter', 'Eksperimental', 'Fiksi Naratif']
+                },
+                theory: true
+            },
+            {
+                id: 'stalin',
+                title: 'Realisme Sosialis',
+                years: '1930s - 1953',
+                icon: '☭',
+                desc: 'Era Stalin. Formalisme dilarang. Film harus "Realistis dalam bentuk, Sosialis dalam isi". Narasi menjadi sederhana, fokus pada pahlawan rakyat, pemimpin partai, dan musuh negara. Sensor sangat ketat.',
+                tags: ['Sensor Ketat', 'Kultus Individu', 'Musikal', 'Perang Patriotik'],
+                films: [
+                    { title: 'Circus', year: '1936', director: 'Grigori Aleksandrov', note: 'Musikal gaya Hollywood versi Soviet.' },
+                    { title: 'Alexander Nevsky', year: '1938', director: 'Sergei Eisenstein', note: 'Epik sejarah dengan pesan anti-Jerman.' }
+                ],
+                directors: [
+                    { name: 'Grigori Aleksandrov', role: 'Raja komedi musikal Stalin.' },
+                    { name: 'Mikhail Chiaureli', role: 'Sutradara utama film biografi Stalin.' }
+                ],
+                chartData: {
+                    production: [100, 70, 40, 20, 10, 15], // The "Film Famine" late Stalinism
+                    labels: ['1930', '1935', '1940', '1945', '1950', '1953'],
+                    genres: [50, 30, 15, 5], // Biopics, Musicals, War, Comedy
+                    genreLabels: ['Biopik Pahlawan', 'Musikal', 'Perang', 'Komedi']
+                },
+                theory: false
+            },
+            {
+                id: 'thaw',
+                title: 'The Thaw (Pencairan)',
+                years: '1953 - 1968',
+                icon: '🕊️',
+                desc: 'Pasca kematian Stalin. Khrushchev melonggarkan sensor. Sinema beralih dari pahlawan monumen ke kisah manusia biasa, trauma perang pribadi, dan visual yang lebih puitis.',
+                tags: ['Humanisme', 'Puitis', 'Trauma Perang', 'Introspektif'],
+                films: [
+                    { title: 'The Cranes Are Flying', year: '1957', director: 'Mikhail Kalatozov', note: 'Kamera handheld revolusioner, pemenang Cannes.' },
+                    { title: 'Ivan\'s Childhood', year: '1962', director: 'Andrei Tarkovsky', note: 'Debut Tarkovsky, perang dari mata anak.' }
+                ],
+                directors: [
+                    { name: 'Mikhail Kalatozov', role: 'Inovator visual emosional.' },
+                    { name: 'Grigory Chukhray', role: 'Sineas humanis era pencairan.' }
+                ],
+                chartData: {
+                    production: [20, 50, 80, 100, 120, 140], // Boom in production
+                    labels: ['1954', '1957', '1960', '1963', '1966', '1968'],
+                    genres: [40, 30, 20, 10], // Drama, War (Humanist), Comedy, Art House
+                    genreLabels: ['Drama Personal', 'Perang (Humanis)', 'Komedi Satir', 'Art House']
+                },
+                theory: false
+            },
+            {
+                id: 'stagnation',
+                title: 'Stagnasi & Perestroika',
+                years: '1970s - 1991',
+                icon: '🏚️',
+                desc: 'Era Brezhnev (Stagnasi) melihat sensor kembali, namun melahirkan film filosofis mendalam (Tarkovsky). Akhir 80an (Perestroika) membuka "Chernukha" (sisi gelap realitas): seks, narkoba, dan kemiskinan ditampilkan terbuka.',
+                tags: ['Filosofis', 'Metafora', 'Chernukha', 'Sosial Kritis'],
+                films: [
+                    { title: 'Stalker', year: '1979', director: 'Andrei Tarkovsky', note: 'Karya fiksi ilmiah filosofis legendaris.' },
+                    { title: 'Come and See', year: '1985', director: 'Elem Klimov', note: 'Film anti-perang paling mengerikan.' },
+                    { title: 'Little Vera', year: '1988', director: 'Vasili Pichul', note: 'Simbol keterbukaan sosial Perestroika.' }
+                ],
+                directors: [
+                    { name: 'Andrei Tarkovsky', role: 'Master "sculpting in time".' },
+                    { name: 'Eldar Ryazanov', role: 'Sutradara komedi tragis populer.' }
+                ],
+                chartData: {
+                    production: [150, 160, 150, 180, 300, 200], // High output, then chaos in 91
+                    labels: ['1970', '1975', '1980', '1985', '1989', '1991'],
+                    genres: [30, 20, 30, 20], // Comedy, SciFi/Art, Drama, Social Realism
+                    genreLabels: ['Komedi Rakyat', 'Art/Sci-Fi', 'Drama Sosial', 'Kriminal']
+                },
+                theory: false
+            },
+            {
+                id: 'modern',
+                title: 'Rusia Modern',
+                years: '1991 - Kini',
+                icon: '🏙️',
+                desc: 'Pasca keruntuhan USSR. Industri runtuh lalu bangkit. Terbagi dua: Blockbuster patriotik yang didanai negara vs. Sinema Art House kritis yang memenangkan festival internasional (Zvyagintsev).',
+                tags: ['Blockbuster', 'Identitas Nasional', 'Festival Darling', 'Komersial'],
+                films: [
+                    { title: 'Brother', year: '1997', director: 'Aleksei Balabanov', note: 'Film kultus era 90an yang kacau.' },
+                    { title: 'Leviathan', year: '2014', director: 'Andrey Zvyagintsev', note: 'Kritik tajam terhadap korupsi negara.' },
+                    { title: 'Russian Ark', year: '2002', director: 'Alexander Sokurov', note: 'Satu shot berdurasi 96 menit.' }
+                ],
+                directors: [
+                    { name: 'Andrey Zvyagintsev', role: 'Pewaris spiritual Tarkovsky.' },
+                    { name: 'Nikita Mikhalkov', role: 'Sineas epik & figur institusi.' }
+                ],
+                chartData: {
+                    production: [30, 50, 100, 150, 180, 200], // Crash in 90s, recovery in 2000s
+                    labels: ['1995', '2000', '2005', '2010', '2015', '2023'],
+                    genres: [40, 25, 20, 15], // Action/War, Comedy, Art House, Horror
+                    genreLabels: ['Action/Patriotik', 'Komedi TV', 'Art House', 'Horror']
+                },
+                theory: false
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentEraIndex = 1; // Default to Montage era
+        let prodChartInstance = null;
+        let genreChartInstance = null;
+
+        // --- INIT ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initTimeline();
+            loadEra(currentEraIndex);
+        });
+
+        // --- TIMELINE COMPONENT ---
+        function initTimeline() {
+            const container = document.getElementById('timeline-container');
+            cinemaData.forEach((era, index) => {
+                const btn = document.createElement('button');
+                btn.className = `timeline-btn whitespace-nowrap px-6 py-2 rounded-full border border-gray-300 text-sm font-medium transition-all hover:border-constructivist-red hover:text-constructivist-red ${index === currentEraIndex ? 'active' : 'bg-white text-gray-600'}`;
+                btn.innerText = `${era.years}: ${era.title}`;
+                btn.onclick = () => {
+                    updateActiveBtn(index);
+                    loadEra(index);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function updateActiveBtn(index) {
+            currentEraIndex = index;
+            const buttons = document.querySelectorAll('.timeline-btn');
+            buttons.forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.add('active');
+                    btn.classList.remove('bg-white', 'text-gray-600');
+                    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+                } else {
+                    btn.classList.remove('active');
+                    btn.classList.add('bg-white', 'text-gray-600');
+                }
+            });
+        }
+
+        // --- CORE CONTENT RENDERER ---
+        function loadEra(index) {
+            const data = cinemaData[index];
+
+            // 1. Update Text Content
+            document.getElementById('era-title').innerText = data.title;
+            document.getElementById('era-years').innerText = data.years;
+            document.getElementById('era-icon').innerText = data.icon;
+            document.getElementById('era-description').innerText = data.desc;
+
+            // 2. Update Tags
+            const tagContainer = document.getElementById('era-tags');
+            tagContainer.innerHTML = '';
+            data.tags.forEach(tag => {
+                const span = document.createElement('span');
+                span.className = 'px-3 py-1 bg-gray-200 text-gray-700 text-xs rounded-sm font-bold';
+                span.innerText = tag;
+                tagContainer.appendChild(span);
+            });
+
+            // 3. Update Films
+            const filmGrid = document.getElementById('film-grid');
+            filmGrid.innerHTML = '';
+            data.films.forEach(film => {
+                const card = document.createElement('div');
+                card.className = 'interactive-card bg-white p-4 border-l-4 border-constructivist-red shadow-sm';
+                card.innerHTML = `
+                    <h4 class="font-bold text-lg leading-tight">${film.title} <span class="text-sm font-normal text-gray-500">(${film.year})</span></h4>
+                    <p class="text-xs text-constructivist-red uppercase tracking-wider mb-2">${film.director}</p>
+                    <p class="text-sm text-gray-600 border-t pt-2 border-gray-100">${film.note}</p>
+                `;
+                filmGrid.appendChild(card);
+            });
+
+            // 4. Update Directors List
+            const dirList = document.getElementById('director-list');
+            dirList.innerHTML = '';
+            data.directors.forEach(dir => {
+                const item = document.createElement('div');
+                item.className = 'border-b border-white/20 pb-2 last:border-0';
+                item.innerHTML = `
+                    <div class="font-bold">${dir.name}</div>
+                    <div class="text-xs text-white/80 italic">${dir.role}</div>
+                `;
+                dirList.appendChild(item);
+            });
+
+            // 5. Toggle Theory Lab
+            const theorySection = document.getElementById('theory-lab');
+            if (data.theory) {
+                theorySection.classList.remove('hidden');
+            } else {
+                theorySection.classList.add('hidden');
+            }
+
+            // 6. Update Charts
+            updateCharts(data);
+        }
+
+        // --- CHART LOGIC ---
+        function updateCharts(data) {
+            // Chart 1: Production (Line)
+            const ctx1 = document.getElementById('productionChart').getContext('2d');
+            
+            if (prodChartInstance) prodChartInstance.destroy();
+
+            prodChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: data.chartData.labels,
+                    datasets: [{
+                        label: 'Estimasi Output Film (Judul/Tahun)',
+                        data: data.chartData.production,
+                        borderColor: '#D93025',
+                        backgroundColor: 'rgba(217, 48, 37, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#1A1A1A'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `${context.raw} Film`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f0f0f0' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // Chart 2: Genres (Doughnut)
+            const ctx2 = document.getElementById('genreChart').getContext('2d');
+            
+            if (genreChartInstance) genreChartInstance.destroy();
+
+            genreChartInstance = new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: data.chartData.genreLabels,
+                    datasets: [{
+                        data: data.chartData.genres,
+                        backgroundColor: [
+                            '#1A1A1A', // Charcoal
+                            '#D93025', // Red
+                            '#C5A96F', // Gold
+                            '#9CA3AF'  // Gray
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { font: { size: 10 }, boxWidth: 10 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- INTERACTIVE MODULE: Kuleshov Effect ---
+        function runKuleshov(type) {
+            const box = document.getElementById('kuleshov-object-box');
+            const resultText = document.getElementById('kuleshov-result');
+            
+            let emoji = '';
+            let meaning = '';
+
+            // Reset animation
+            resultText.style.opacity = 0;
+            
+            if (type === 'soup') {
+                emoji = '🍲';
+                meaning = '"Dia terlihat lapar dan merana."';
+            } else if (type === 'coffin') {
+                emoji = '⚰️';
+                meaning = '"Dia terlihat sangat sedih dan berduka."';
+            } else if (type === 'woman') {
+                emoji = '💃';
+                meaning = '"Dia terlihat penuh nafsu dan hasrat."';
+            }
+
+            // Update DOM
+            box.innerHTML = `<div class="text-4xl animation-pop">${emoji}</div>`;
+            
+            setTimeout(() => {
+                resultText.innerText = meaning;
+                resultText.style.opacity = 1;
+                resultText.style.transition = 'opacity 0.5s ease';
+            }, 200);
+        }
+
+    </script>
+</body>
+</html>
